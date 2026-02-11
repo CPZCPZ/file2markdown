@@ -1,0 +1,43 @@
+server:
+  port: 8090
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: file2markdown
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 200MB
+
+# 文件转换相关配置
+file2markdown:
+  # 临时文件存储路径
+  temp-dir: ${java.io.tmpdir}/file2markdown
+  # 提取的图片存储路径
+  image-output-dir: ./output/images
+  # Tesseract OCR 配置
+  tesseract:
+    data-path: /usr/share/tesseract-ocr/5/tessdata
+    language: chi_sim+eng
+  # PDF 配置
+  pdf:
+    # 扫描件检测: 每页文字数少于此阈值则视为扫描件, 走 OCR
+    scan-text-threshold: 20
+    # OCR 渲染 DPI
+    ocr-dpi: 300
+  # 异步任务线程池
+  async:
+    core-pool-size: 4
+    max-pool-size: 8
+    queue-capacity: 100
+
+logging:
+  level:
+    com.yys.file2markdown: DEBUG
+    org.apache.poi: WARN
+    # 抑制 PDFBox / FontBox 大量无害的字体警告日志
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR
+
