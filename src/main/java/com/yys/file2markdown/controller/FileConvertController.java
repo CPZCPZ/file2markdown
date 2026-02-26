@@ -1,6 +1,7 @@
 package com.yys.file2markdown.controller;
 
 import com.yys.file2markdown.converter.ConvertResult;
+import com.yys.file2markdown.converter.impl.AudioMarkdownConverter;
 import com.yys.file2markdown.model.ConvertResponse;
 import com.yys.file2markdown.service.FileConvertService;
 import lombok.RequiredArgsConstructor;
@@ -23,53 +24,76 @@ import java.util.stream.Collectors;
 public class FileConvertController {
 
     private final FileConvertService fileConvertService;
+    private final AudioMarkdownConverter audioMarkdownConverter;
 
     /**
      * 转换单个文件
      *
-     * @param file 上传的文件
+     * @param file     上传的文件
+     * @param language 语音识别语言 (可选, 仅音频文件有效, 如 zh/en/ja/ko/fr/de 等)
      * @return 转换结果 (包含 Markdown 内容)
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ConvertResponse> convertFile(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<ConvertResponse> convertFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "language", required = false) String language) {
         if (file.isEmpty()) {
             return ResponseEntity.badRequest()
                     .body(ConvertResponse.fail("上传文件为空"));
         }
 
-        log.info("收到文件转换请求: {} ({}bytes)", file.getOriginalFilename(), file.getSize());
+        log.info("收到文件转换请求: {} ({}bytes, lang={})", file.getOriginalFilename(), file.getSize(), language);
 
-        ConvertResult result = fileConvertService.convertFile(file);
-        return ResponseEntity.ok(ConvertResponse.fromResult(result));
+        if (language != null && !language.isBlank()) {
+            AudioMarkdownConverter.setLanguageHint(language);
+        }
+
+        try {
+            ConvertResult result = fileConvertService.convertFile(file);
+            return ResponseEntity.ok(ConvertResponse.fromResult(result));
+        } finally {
+            AudioMarkdownConverter.clearLanguageHint();
+        }
     }
 
     /**
      * 批量转换文件
      *
-     * @param files 上传的多个文件
+     * @param files    上传的多个文件
+     * @param language 语音识别语言 (可选, 仅音频文件有效)
      * @return 转换结果列表
      */
     @PostMapping(value = "/batch", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Map<String, Object>> convertFiles(@RequestParam("files") List<MultipartFile> files) {
+    public ResponseEntity<Map<String, Object>> convertFiles(
+            @RequestParam("files") List<MultipartFile> files,
+            @RequestParam(value = "language", required = false) String language) {
         if (files == null || files.isEmpty()) {
             return ResponseEntity.badRequest()
                     .body(Map.of("success", false, "message", "上传文件列表为空"));
         }
 
-        log.info("收到批量转换请求: {} 个文件", files.size());
+        log.info("收到批量转换请求: {} 个文件 (lang={})", files.size(), language);
 
-        List<ConvertResult> results = fileConvertService.convertFiles(files);
+        if (language != null && !language.isBlank()) {
+            AudioMarkdownConverter.setLanguageHint(language);
+        }
 
-        List<ConvertResponse> responses = results.stream()
-                .map(ConvertResponse::fromResult)
-                .collect(Collectors.toList());
+        try {
+            List<ConvertResult> results = fileConvertService.convertFiles(files);
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("success", true);
-        body.put("total", files.size());
-        body.put("results", responses);
+            List<ConvertResponse> responses = results.stream()
+                    .map(ConvertResponse::fromResult)
+                    .collect(Collectors.toList());
 
-        return ResponseEntity.ok(body);
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("success", true);
+            body.put("total", files.size());
+            body.put("results", responses);
+
+            return ResponseEntity.ok(body);
+        } finally {
+            AudioMarkdownConverter.clearLanguageHint();
+        }
     }
 
     /**
@@ -84,6 +108,20 @@ public class FileConvertController {
         body.put("count", types.size());
         body.put("types", types.stream().sorted().toList());
 
+        return ResponseEntity.ok(body);
+    }
+
+    /**
+     * 获取音频识别支持的语言列表
+     */
+    @GetMapping("/audio-languages")
+    public ResponseEntity<Map<String, Object>> getAudioLanguages() {
+        Set<String> languages = audioMarkdownConverter.getConfiguredLanguages();
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("success", true);
+        body.put("count", languages.size());
+        body.put("languages", languages.stream().sorted().toList());
         return ResponseEntity.ok(body);
     }
 

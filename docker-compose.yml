@@ -1,0 +1,31 @@
+
+services:
+  file2markdown:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # ====================================================
+        # 在这里配置需要的语音识别语言 (逗号分隔)
+        # 构建镜像时会自动下载对应的 Vosk 模型
+        # 支持的语言代码:
+        #   zh(中文) en(英语) ja(日语) ko(韩语)
+        #   fr(法语) de(德语) es(西班牙语) ru(俄语)
+        #   pt(葡萄牙语) it(意大利语) nl(荷兰语) pl(波兰语)
+        #   uk(乌克兰语) tr(土耳其语) ar(阿拉伯语) fa(波斯语)
+        #   hi(印地语) vi(越南语) ca(加泰罗尼亚语) el(希腊语)
+        #   cs(捷克语) uz(乌兹别克语) kk(哈萨克语) tl(菲律宾语)
+        #   eo(世界语)
+        # ====================================================
+        VOSK_LANGUAGES: "zh,en"
+    image: file2markdown:latest
+    container_name: file2markdown
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./output:/app/output
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx1g
+      - FILE2MARKDOWN_VOSK_DEFAULT-LANGUAGE=zh
+      - FILE2MARKDOWN_VOSK_MODEL-BASE-DIR=/opt/vosk
+    restart: unless-stopped

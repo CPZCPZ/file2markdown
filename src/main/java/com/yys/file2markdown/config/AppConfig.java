@@ -4,6 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * 应用全局配置
  */
@@ -24,6 +27,9 @@ public class AppConfig {
     /** PDF 配置 */
     private PdfConfig pdf = new PdfConfig();
 
+    /** Vosk 语音识别配置 */
+    private VoskConfig vosk = new VoskConfig();
+
     /** 异步配置 */
     private AsyncConfig async = new AsyncConfig();
 
@@ -39,6 +45,20 @@ public class AppConfig {
         private int scanTextThreshold = 20;
         /** OCR 渲染 DPI */
         private int ocrDpi = 300;
+    }
+
+    @Data
+    public static class VoskConfig {
+        /** 默认识别语言 */
+        private String defaultLanguage = "zh";
+        /** 模型基础目录 (自动扫描 model-{lang} 子目录) */
+        private String modelBaseDir = "/opt/vosk";
+        /** 显式配置: 语言 → 模型路径映射 (优先级高于自动扫描) */
+        private Map<String, String> models = new LinkedHashMap<>();
+        /** 采样率 (Hz) */
+        private float sampleRate = 16000;
+        /** 向后兼容: 单模型路径 */
+        private String modelPath;
     }
 
     @Data

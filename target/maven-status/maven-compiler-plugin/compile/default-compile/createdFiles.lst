@@ -11,9 +11,11 @@ com/yys/file2markdown/converter/impl/TxtMarkdownConverter.class
 com/yys/file2markdown/model/ConvertResponse.class
 com/yys/file2markdown/converter/impl/DocxMarkdownConverter.class
 com/yys/file2markdown/converter/impl/PdfMarkdownConverter.class
+com/yys/file2markdown/config/AppConfig$VoskConfig.class
 com/yys/file2markdown/converter/impl/PdfMarkdownConverter$LineInfo.class
 com/yys/file2markdown/converter/util/ImagePreprocessor.class
 com/yys/file2markdown/exception/GlobalExceptionHandler.class
+com/yys/file2markdown/converter/impl/AudioMarkdownConverter.class
 com/yys/file2markdown/service/FileConvertService.class
 com/yys/file2markdown/File2MarkdownApplication.class
 com/yys/file2markdown/converter/impl/CsvMarkdownConverter.class

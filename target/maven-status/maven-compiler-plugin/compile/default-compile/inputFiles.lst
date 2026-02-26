@@ -13,6 +13,7 @@
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/exception/UnsupportedFileTypeException.java
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/config/AppConfig.java
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/converter/util/TableToMarkdown.java
+/home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/converter/impl/AudioMarkdownConverter.java
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/controller/FileConvertController.java
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/config/AsyncTaskConfig.java
 /home/yys/cpz_Project/java_project/file2markdown/src/main/java/com/yys/file2markdown/converter/util/MarkdownBuilder.java

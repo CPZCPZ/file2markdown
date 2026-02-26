@@ -248,6 +248,26 @@
         }
         .btn-convert-all:hover { background: #531dab; }
         .btn-convert-all:disabled { background: #d9d9d9; cursor: not-allowed; }
+        .lang-select-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+        .lang-select-wrapper select {
+            padding: 6px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fff;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .lang-select-wrapper select:hover { border-color: #1890ff; }
+        .lang-select-wrapper select:focus { border-color: #1890ff; box-shadow: 0 0 0 2px rgba(24,144,255,0.1); }
         .btn-clear {
             padding: 8px 16px;
             background: #fff;
@@ -584,7 +604,11 @@
     <div class="file-list-section" id="fileListSection" style="display:none;">
         <div class="actions-bar">
             <h2>文件列表 <span class="file-count" id="fileCount">0</span></h2>
-            <div>
+            <div style="display:flex;align-items:center;">
+                <div class="lang-select-wrapper" id="langSelectWrapper" style="display:none;">
+                    <span>语音识别语言:</span>
+                    <select id="audioLanguageSelect"></select>
+                </div>
                 <button class="btn-clear" onclick="clearAll()">清空列表</button>
                 <button class="btn-convert-all" id="btnConvertAll" onclick="convertAll()">开始转换</button>
             </div>
@@ -655,11 +679,25 @@
         txt: '#666', json: '#f7df1e',
         jpg: '#ff6b6b', jpeg: '#ff6b6b', png: '#4ecdc4',
         eml: '#9b59b6', html: '#e44d26', htm: '#e44d26',
+        mp3: '#e91e63', wav: '#9c27b0', flac: '#673ab7',
+        ogg: '#3f51b5', m4a: '#00bcd4', aac: '#009688', wma: '#795548',
+    };
+
+    const audioExtensions = ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'wma'];
+
+    const languageLabels = {
+        zh: '中文', en: 'English', ja: '日本語', ko: '한국어',
+        ru: 'Русский', fr: 'Français', de: 'Deutsch', es: 'Español',
+        pt: 'Português', it: 'Italiano', nl: 'Nederlands', pl: 'Polski',
+        uk: 'Українська', tr: 'Türkçe', ar: 'العربية', fa: 'فارسی',
+        hi: 'हिन्दी', vi: 'Tiếng Việt', ca: 'Català', el: 'Ελληνικά',
+        cs: 'Čeština', uz: "O'zbek", kk: 'Қазақ', tl: 'Filipino', eo: 'Esperanto'
     };
 
     // ==================== 初始化 ====================
     document.addEventListener('DOMContentLoaded', () => {
         loadSupportedTypes();
+        loadAudioLanguages();
         setupUploadArea();
         setupMarked();
     });
@@ -687,6 +725,22 @@
             }
         } catch (e) {
             console.warn('加载支持类型失败', e);
+        }
+    }
+
+    async function loadAudioLanguages() {
+        try {
+            const resp = await fetch('/api/v1/convert/audio-languages');
+            const data = await resp.json();
+            const select = document.getElementById('audioLanguageSelect');
+            if (data.languages && data.languages.length > 0) {
+                select.innerHTML = data.languages.map(lang => {
+                    const label = languageLabels[lang] || lang;
+                    return `<option value="${lang}">${label} (${lang})</option>`;
+                }).join('');
+            }
+        } catch (e) {
+            console.warn('加载音频语言列表失败', e);
         }
     }
 
@@ -735,6 +789,7 @@
         const section = document.getElementById('fileListSection');
         const tbody = document.getElementById('fileTableBody');
         const countEl = document.getElementById('fileCount');
+        const langWrapper = document.getElementById('langSelectWrapper');
 
         if (fileList.length === 0) {
             section.style.display = 'none';
@@ -742,6 +797,9 @@
         }
         section.style.display = 'block';
         countEl.textContent = fileList.length;
+
+        const hasAudio = fileList.some(f => audioExtensions.includes(getExtension(f.file.name)));
+        langWrapper.style.display = hasAudio ? 'inline-flex' : 'none';
 
         tbody.innerHTML = fileList.map((item, idx) => {
             const ext = getExtension(item.file.name);
@@ -819,7 +877,14 @@
                 const formData = new FormData();
                 formData.append('file', item.file);
 
-                const resp = await fetch('/api/v1/convert', {
+                let convertUrl = '/api/v1/convert';
+                const ext = getExtension(item.file.name);
+                if (audioExtensions.includes(ext)) {
+                    const lang = document.getElementById('audioLanguageSelect').value;
+                    if (lang) convertUrl += '?language=' + encodeURIComponent(lang);
+                }
+
+                const resp = await fetch(convertUrl, {
                     method: 'POST',
                     body: formData
                 });
@@ -906,6 +971,15 @@
             container.innerHTML = `<div class="original-preview" style="display:flex;align-items:center;justify-content:center;height:100%;">
                 <img src="${fileUrl}" alt="${item.file.name}">
             </div>`;
+        } else if (['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'wma'].includes(ext)) {
+            container.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:24px;">
+                    <div style="font-size:64px;">🎵</div>
+                    <p style="font-size:16px;font-weight:600;">${item.file.name}</p>
+                    <audio controls src="${fileUrl}" style="width:80%;max-width:500px;"></audio>
+                    <p style="font-size:12px;color:#999;">文件大小: ${formatSize(item.file.size)}</p>
+                </div>
+            `;
         } else if (['html', 'htm'].includes(ext)) {
             container.innerHTML = `<div class="original-preview"><iframe src="${fileUrl}" sandbox="allow-same-origin"></iframe></div>`;
         } else if (['txt', 'csv', 'json', 'md'].includes(ext)) {

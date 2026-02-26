@@ -140,6 +140,19 @@
             <version>${juniversalchardet.version}</version>
         </dependency>
 
+        <!-- Vosk: 离线语音识别 (音频转文字) -->
+        <dependency>
+            <groupId>com.alphacephei</groupId>
+            <artifactId>vosk</artifactId>
+            <version>0.3.45</version>
+        </dependency>
+        <!-- JNA: Vosk 依赖的本地库调用框架 -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>5.14.0</version>
+        </dependency>
+
         <!-- ==================== 测试依赖 ==================== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
