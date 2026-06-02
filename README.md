@@ -1,6 +1,6 @@
 # File2Markdown
 
-> 基于 Java Spring Boot 的多格式文件转 Markdown 服务，专为 RAG（检索增强生成）知识库构建设计。  
+> 基于 Java Spring Boot 的多格式文件转 Markdown 服务。  
 > 支持 Word / Excel / PPT / PDF / 图片 OCR / 音频语音识别 / HTML / 邮件 等 23 种文件格式，全部本地化处理，无需联网。
 
 ---

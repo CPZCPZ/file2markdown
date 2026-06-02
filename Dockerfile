@@ -47,6 +47,6 @@ EXPOSE 8090
 ENV JAVA_OPTS="-Xms256m -Xmx1g"
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-    CMD curl -f http://localhost:8090/api/v1/convert/health || exit 1
+    CMD curl -f http://localhost:${SERVER_PORT:-8090}/api/v1/convert/health || exit 1
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

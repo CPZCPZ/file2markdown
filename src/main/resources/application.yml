@@ -1,5 +1,6 @@
 server:
-  port: 8090
+  # 服务端口 (可通过 .env 的 SERVER_PORT 覆盖)
+  port: ${SERVER_PORT:8090}
   servlet:
     context-path: /
 
@@ -8,50 +9,52 @@ spring:
     name: file2markdown
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 200MB
+      # 单文件 / 整个请求的最大大小
+      max-file-size: ${MAX_FILE_SIZE:100MB}
+      max-request-size: ${MAX_REQUEST_SIZE:200MB}
 
 # 文件转换相关配置
+# 说明: 下方所有 ${XXX:默认值} 均可在 .env 文件中通过同名变量覆盖,
+#       修改 .env 后只需重启容器 (docker compose up -d), 无需重新打包。
 file2markdown:
   # 临时文件存储路径
-  temp-dir: ${java.io.tmpdir}/file2markdown
+  temp-dir: ${TEMP_DIR:${java.io.tmpdir}/file2markdown}
   # 提取的图片存储路径
-  image-output-dir: ./output/images
+  image-output-dir: ${IMAGE_OUTPUT_DIR:./output/images}
   # Tesseract OCR 配置
   tesseract:
-    data-path: /usr/share/tesseract-ocr/5/tessdata
-    language: chi_sim+eng
+    data-path: ${TESSERACT_DATA_PATH:/usr/share/tesseract-ocr/5/tessdata}
+    language: ${TESSERACT_LANGUAGE:chi_sim+eng}
   # PDF 配置
   pdf:
     # 扫描件检测: 每页文字数少于此阈值则视为扫描件, 走 OCR
-    scan-text-threshold: 20
+    scan-text-threshold: ${PDF_SCAN_TEXT_THRESHOLD:20}
     # OCR 渲染 DPI
-    ocr-dpi: 300
+    ocr-dpi: ${PDF_OCR_DPI:300}
   # Vosk 离线语音识别配置 (音频文件转文字, 支持多语言)
   # 模型下载: https://alphacephei.com/vosk/models
   vosk:
     # 默认识别语言
-    default-language: zh
+    default-language: ${VOSK_DEFAULT_LANGUAGE:zh}
     # 模型基础目录: 自动扫描该目录下的 model-{lang} 子目录
     # 例如 /opt/vosk/model-zh, /opt/vosk/model-en 会被自动发现为 zh 和 en
-    model-base-dir: /opt/vosk
+    model-base-dir: ${VOSK_MODEL_BASE_DIR:/opt/vosk}
     # (可选) 显式配置语言 → 模型路径映射, 优先级高于自动扫描
     # models:
     #   zh: /opt/vosk/model-zh
     #   en: /opt/vosk/model-en
     # 采样率 (Hz), 与模型匹配, 一般为 16000
-    sample-rate: 16000
+    sample-rate: ${VOSK_SAMPLE_RATE:16000}
   # 异步任务线程池
   async:
-    core-pool-size: 4
-    max-pool-size: 8
-    queue-capacity: 100
+    core-pool-size: ${ASYNC_CORE_POOL_SIZE:4}
+    max-pool-size: ${ASYNC_MAX_POOL_SIZE:8}
+    queue-capacity: ${ASYNC_QUEUE_CAPACITY:100}
 
 logging:
   level:
-    com.yys.file2markdown: DEBUG
-    org.apache.poi: WARN
+    com.yys.file2markdown: ${LOG_LEVEL_APP:DEBUG}
+    org.apache.poi: ${LOG_LEVEL_POI:WARN}
     # 抑制 PDFBox / FontBox 大量无害的字体警告日志
-    org.apache.pdfbox: ERROR
-    org.apache.fontbox: ERROR
-
+    org.apache.pdfbox: ${LOG_LEVEL_PDFBOX:ERROR}
+    org.apache.fontbox: ${LOG_LEVEL_FONTBOX:ERROR}
